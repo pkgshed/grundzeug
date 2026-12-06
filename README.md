@@ -6,15 +6,16 @@ This page is for people who work on one of those programs, or who write a new on
 
 ## Packages
 
-The module has three packages:
+The module has four packages:
 
 | Package | What it holds |
 |---|---|
 | `terminal` | Whether a stream is a terminal, and a painter for text, which follows `NO_COLOR` and a dumb terminal |
 | `prompts` | Questions on the terminal with [huh](https://github.com/charmbracelet/huh), which take a context and draw on stderr |
 | `cli` | The runtime of a program, the palette, the layout of messages on stderr, JSON output, usage errors, and the version of a build |
+| `kongrun` | The runner of a command line with [kong](https://github.com/alecthomas/kong), and the commands for help and shell completion |
 
-`cli` imports no command line parser, so every package of a program can use it.
+`cli` imports no command line parser, so every package of a program can use it. Only `kongrun` imports kong.
 
 ## Install
 
@@ -70,6 +71,35 @@ An error says more about itself through methods, which `Report` finds anywhere i
 The `cli.Explainer` holds what only the program knows about its errors: its exit statuses, the problems to list below an error, and a cap on them.
 
 To print a note, such as why a command has nothing to do, call `rt.Note`.
+
+## Run the command line
+
+`kongrun.Run` parses the arguments into the grammar of the program, runs the command that they select, reports its error, and returns the exit status. It names the selected command as the component of the messages, and reports a command line that kong rejects as a usage error:
+
+```go
+type commandLine struct {
+	Directory string           `short:"C" name:"directory" complete:"dirs" help:"Run as if started in DIR."`
+	Version   kong.VersionFlag `name:"version" help:"Print the version and quit."`
+
+	Next       nextCmd            `cmd:"" help:"Print the version that a bump yields."`
+	Help       kongrun.Help       `cmd:"" help:"Show the help of a command."`
+	Completion kongrun.Completion `cmd:"" help:"Print a shell completion script."`
+}
+
+func run(ctx context.Context, args []string, rt *runtime) int {
+	return kongrun.Run(ctx, rt.Runtime, args, kongrun.Program[commandLine]{
+		Description: "Records changes and adds them to the changelog as releases.",
+		Version:     cli.Version(version),
+		Bindings:    []any{rt},
+		Parsed:      func(grammar *commandLine) { rt.Directory = grammar.Directory },
+		Explainer:   explainer,
+	})
+}
+```
+
+The `Run` method of a command gets the bindings by their type, the context as a `context.Context`, and the parser as a `*kong.Kong`.
+
+`kongrun.Help` shows the help of a command, as `PROGRAM COMMAND --help` does. `kongrun.Completion` prints a completion script for bash, zsh, fish, PowerShell, or Nushell, and answers the script with the commands, the options, and the values that come next. The values come from an `enum` tag, or from a `complete` tag such as `complete:"major,minor,patch"`, and `complete:"dirs"` completes directories. A command that implements `kongrun.FlagExcluder` leaves out the options that don't go with those that a command line holds already.
 
 ## Print JSON
 
