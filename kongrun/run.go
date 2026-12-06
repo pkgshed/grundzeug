@@ -1,6 +1,6 @@
 // Package kongrun runs the command line of a program with kong. It parses
 // the arguments into the grammar of the program, runs the command that
-// they select, and reports its error in the layout of package cli. Its Help
+// they select, and reports its error in the layout of package cliapp. Its Help
 // and Completion commands give a grammar the help of a command and the
 // completion of the shells. This is the only package that imports kong and
 // kong-help.
@@ -14,7 +14,7 @@ import (
 	konghelp "github.com/0x5a17ed/kong-help"
 	"github.com/alecthomas/kong"
 
-	"github.com/pkgshed/grundzeug/cli"
+	"github.com/pkgshed/grundzeug/cliapp"
 )
 
 // Program is what the runner needs to know about a program besides its
@@ -35,7 +35,7 @@ type Program[G any] struct {
 	// the command runs. It may be nil.
 	Parsed func(grammar *G)
 	// Explainer is what the program knows about its errors.
-	Explainer cli.Explainer
+	Explainer cliapp.Explainer
 }
 
 // errMissingCommand is a command line without a command.
@@ -50,7 +50,7 @@ type exitRequest struct {
 
 // newParser builds the parser of the grammar with the streams of the
 // runtime.
-func newParser[G any](ctx context.Context, rt *cli.Runtime, grammar *G, program Program[G]) (*kong.Kong, error) {
+func newParser[G any](ctx context.Context, rt *cliapp.Runtime, grammar *G, program Program[G]) (*kong.Kong, error) {
 	parser, err := kong.New(grammar,
 		kong.Name(rt.Program),
 		kong.Description(program.Description),
@@ -99,11 +99,11 @@ func parsedCommand(err error) string {
 // the message names already, so a usage error from such a method is
 // reported as the method returned it.
 func parseFailure(err error) error {
-	if fromValidate, ok := errors.AsType[*cli.UsageError](err); ok {
+	if fromValidate, ok := errors.AsType[*cliapp.UsageError](err); ok {
 		return fromValidate
 	}
 
-	return &cli.UsageError{Err: err}
+	return &cliapp.UsageError{Err: err}
 }
 
 // Run parses the arguments into a new grammar G, runs the command that
@@ -113,7 +113,7 @@ func parseFailure(err error) error {
 // Once the parser knows the command, Run sets it as the Command of the
 // runtime, which names it as the component of messages. A command line
 // that the parser rejects is a usage error.
-func Run[G any](ctx context.Context, rt *cli.Runtime, args []string, program Program[G]) (status int) {
+func Run[G any](ctx context.Context, rt *cliapp.Runtime, args []string, program Program[G]) (status int) {
 	defer func() {
 		recovered := recover()
 		if recovered == nil {
@@ -136,7 +136,7 @@ func Run[G any](ctx context.Context, rt *cli.Runtime, args []string, program Pro
 	}
 
 	if len(args) == 0 {
-		return rt.Report(&cli.UsageError{Err: errMissingCommand}, program.Explainer)
+		return rt.Report(&cliapp.UsageError{Err: errMissingCommand}, program.Explainer)
 	}
 
 	selected, err := parser.Parse(args)

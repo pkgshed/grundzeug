@@ -12,10 +12,10 @@ The module has four packages:
 |---|---|
 | `terminal` | Whether a stream is a terminal, and a painter for text, which follows `NO_COLOR` and a dumb terminal |
 | `prompts` | Questions on the terminal with [huh](https://github.com/charmbracelet/huh), which take a context and draw on stderr |
-| `cli` | The runtime of a program, the palette, the layout of messages on stderr, JSON output, usage errors, and the version of a build |
+| `cliapp` | The runtime of a program, the palette, the layout of messages on stderr, JSON output, usage errors, and the version of a build |
 | `kongrun` | The runner of a command line with [kong](https://github.com/alecthomas/kong), and the commands for help and shell completion |
 
-`cli` imports no command line parser, so every package of a program can use it. Only `kongrun` imports kong.
+`cliapp` imports no command line parser, so every package of a program can use it. Only `kongrun` imports kong.
 
 ## Install
 
@@ -29,20 +29,20 @@ The module needs Go 1.26 or later.
 
 ## Use the runtime
 
-`cli.Runtime` holds what commands take from the process: the streams, whether they are terminals, the clock, and the environment. A program builds it once and embeds it in a runtime of its own, which adds what only that program needs:
+`cliapp.Runtime` holds what commands take from the process: the streams, whether they are terminals, the clock, and the environment. A program builds it once and embeds it in a runtime of its own, which adds what only that program needs:
 
 ```go
 type runtime struct {
-	*cli.Runtime
+	*cliapp.Runtime
 	asker asker
 }
 
 func defaultRuntime() *runtime {
-	return &runtime{Runtime: cli.NewRuntime("wlz"), asker: prompts.Terminal{}}
+	return &runtime{Runtime: cliapp.NewRuntime("wlz"), asker: prompts.Terminal{}}
 }
 ```
 
-Tests build a `cli.Runtime` with buffers as streams and a fixed clock.
+Tests build a `cliapp.Runtime` with buffers as streams and a fixed clock.
 
 ## Report errors and notes
 
@@ -58,7 +58,7 @@ To report the error of a command, pass it to `Report`, and exit with the status 
 
 ```go
 rt.Command = "batch"
-os.Exit(rt.Report(err, cli.Explainer{ExitStatus: exitStatus}))
+os.Exit(rt.Report(err, cliapp.Explainer{ExitStatus: exitStatus}))
 ```
 
 An error says more about itself through methods, which `Report` finds anywhere in the chain of the error:
@@ -66,9 +66,9 @@ An error says more about itself through methods, which `Report` finds anywhere i
 - `Help() string` returns how to fix the error, which follows on a `help:` line.
 - `Component() string` names the part of the program that reports the error, when that part is not the command that runs, such as `tag helper`.
 
-`cli.Usagef` returns a usage error. Its help points to the usage of the program, and its exit status is 2.
+`cliapp.Usagef` returns a usage error. Its help points to the usage of the program, and its exit status is 2.
 
-The `cli.Explainer` holds what only the program knows about its errors: its exit statuses, the problems to list below an error, and a cap on them.
+The `cliapp.Explainer` holds what only the program knows about its errors: its exit statuses, the problems to list below an error, and a cap on them.
 
 To print a note, such as why a command has nothing to do, call `rt.Note`.
 
@@ -89,7 +89,7 @@ type commandLine struct {
 func run(ctx context.Context, args []string, rt *runtime) int {
 	return kongrun.Run(ctx, rt.Runtime, args, kongrun.Program[commandLine]{
 		Description: "Records changes and adds them to the changelog as releases.",
-		Version:     cli.Version(version),
+		Version:     cliapp.Version(version),
 		Bindings:    []any{rt},
 		Parsed:      func(grammar *commandLine) { rt.Directory = grammar.Directory },
 		Explainer:   explainer,

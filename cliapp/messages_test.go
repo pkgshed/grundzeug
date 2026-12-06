@@ -1,4 +1,4 @@
-package cli_test
+package cliapp_test
 
 import (
 	"bytes"
@@ -7,16 +7,16 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/pkgshed/grundzeug/cli"
+	"github.com/pkgshed/grundzeug/cliapp"
 	"github.com/pkgshed/grundzeug/terminal"
 )
 
 // newRuntime builds a runtime of the program "wlz" that paints nothing and
 // keeps what the program prints.
-func newRuntime() (rt *cli.Runtime, stdout, stderr *bytes.Buffer) {
+func newRuntime() (rt *cliapp.Runtime, stdout, stderr *bytes.Buffer) {
 	stdout, stderr = &bytes.Buffer{}, &bytes.Buffer{}
 
-	rt = &cli.Runtime{
+	rt = &cliapp.Runtime{
 		Program:         "wlz",
 		PaintedPrograms: []string{"git"},
 		Stdout:          stdout,
@@ -98,7 +98,7 @@ func TestDescribeLaysOutAnError(t *testing.T) {
 		{
 			name:    "a usage error points to the usage of the program",
 			command: "next",
-			err:     cli.Usagef("--date: expected a date, but got %q", "soon"),
+			err:     cliapp.Usagef("--date: expected a date, but got %q", "soon"),
 			want: []string{
 				`wlz: error: next: --date: expected a date, but got "soon"`,
 				`  help: run "wlz --help" for usage`,
@@ -113,7 +113,7 @@ func TestDescribeLaysOutAnError(t *testing.T) {
 			rt, _, _ := newRuntime()
 			rt.Command = tt.command
 
-			if got := rt.Describe(tt.err, cli.Explainer{}); !slices.Equal(got, tt.want) {
+			if got := rt.Describe(tt.err, cliapp.Explainer{}); !slices.Equal(got, tt.want) {
 				t.Errorf("Describe = %q, want %q", got, tt.want)
 			}
 		})
@@ -123,7 +123,7 @@ func TestDescribeLaysOutAnError(t *testing.T) {
 func TestDescribeListsTheProblemsBehindAnError(t *testing.T) {
 	t.Parallel()
 
-	problems := func(_ cli.Palette, _ error) []string {
+	problems := func(_ cliapp.Palette, _ error) []string {
 		return []string{"VERSION: modified", "notes.txt: untracked", "go.mod: modified"}
 	}
 	dirty := &helpfulError{message: "the working tree has changes", help: "commit them first"}
@@ -175,7 +175,7 @@ func TestDescribeListsTheProblemsBehindAnError(t *testing.T) {
 			rt, _, _ := newRuntime()
 			rt.Command = "release"
 
-			got := rt.Describe(dirty, cli.Explainer{Problems: problems, MaxProblems: tt.max})
+			got := rt.Describe(dirty, cliapp.Explainer{Problems: problems, MaxProblems: tt.max})
 			if !slices.Equal(got, tt.want) {
 				t.Errorf("Describe = %q, want %q", got, tt.want)
 			}
@@ -192,7 +192,7 @@ func TestDescribePaintsTheLabelsAndTheQuotedCommands(t *testing.T) {
 
 	err := &helpfulError{message: "no change file", help: `record one with "wlz new"`}
 
-	got := rt.Describe(err, cli.Explainer{})
+	got := rt.Describe(err, cliapp.Explainer{})
 	want := []string{
 		"wlz: \x1b[1;31merror:\x1b[0m check: no change file",
 		"  \x1b[1;36mhelp:\x1b[0m record one with \"\x1b[36mwlz new\x1b[0m\"",
@@ -211,27 +211,27 @@ func TestReportPrintsTheErrorAndPicksTheExitStatus(t *testing.T) {
 	tests := []struct {
 		name       string
 		err        error
-		explain    cli.Explainer
+		explain    cliapp.Explainer
 		wantStatus int
 		wantStderr string
 	}{
-		{name: "no error", err: nil, wantStatus: cli.ExitSuccess, wantStderr: ""},
+		{name: "no error", err: nil, wantStatus: cliapp.ExitSuccess, wantStderr: ""},
 		{
 			name:       "an error fails",
 			err:        errNothing,
-			wantStatus: cli.ExitFailure,
+			wantStatus: cliapp.ExitFailure,
 			wantStderr: "wlz: error: batch: no unreleased changes\n",
 		},
 		{
 			name:       "a usage error has its own status",
-			err:        cli.Usagef("missing command"),
-			wantStatus: cli.ExitUsage,
+			err:        cliapp.Usagef("missing command"),
+			wantStatus: cliapp.ExitUsage,
 			wantStderr: "wlz: error: batch: missing command\n  help: run \"wlz --help\" for usage\n",
 		},
 		{
 			name:       "the program picks the status of its own errors",
 			err:        errNothing,
-			explain:    cli.Explainer{ExitStatus: statusThree},
+			explain:    cliapp.Explainer{ExitStatus: statusThree},
 			wantStatus: 3,
 			wantStderr: "wlz: error: batch: no unreleased changes\n",
 		},

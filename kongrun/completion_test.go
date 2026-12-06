@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pkgshed/grundzeug/cli"
+	"github.com/pkgshed/grundzeug/cliapp"
 )
 
 func TestCompletionPrintsAScriptForEachShellThatNamesTheProgram(t *testing.T) {
@@ -22,7 +22,7 @@ func TestCompletionPrintsAScriptForEachShellThatNamesTheProgram(t *testing.T) {
 	for shell, part := range scripts {
 		got, _, _ := run(t, "completion", shell)
 
-		if got.status != cli.ExitSuccess || !strings.Contains(got.stdout, part) {
+		if got.status != cliapp.ExitSuccess || !strings.Contains(got.stdout, part) {
 			t.Errorf("the %s script = %+v, want it with %q", shell, got, part)
 		}
 
@@ -82,7 +82,7 @@ func TestCompletionSuggestsCommandsOptionsAndValues(t *testing.T) {
 				}
 			}
 
-			if got.status != cli.ExitSuccess || !slices.Equal(lines, tt.want) {
+			if got.status != cliapp.ExitSuccess || !slices.Equal(lines, tt.want) {
 				t.Errorf("completing %q = %q, status %d, want %q", tt.words, lines, got.status, tt.want)
 			}
 		})

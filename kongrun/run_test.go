@@ -9,7 +9,7 @@ import (
 
 	"github.com/alecthomas/kong"
 
-	"github.com/pkgshed/grundzeug/cli"
+	"github.com/pkgshed/grundzeug/cliapp"
 	"github.com/pkgshed/grundzeug/kongrun"
 )
 
@@ -60,7 +60,7 @@ type newCmd struct {
 // Validate rejects options that don't go together.
 func (c *newCmd) Validate() error {
 	if c.Resume && c.Kind != "" {
-		return cli.Usagef("--resume takes no --kind")
+		return cliapp.Usagef("--resume takes no --kind")
 	}
 
 	return nil
@@ -100,28 +100,28 @@ type result struct {
 }
 
 // run runs the test grammar as the program "demo".
-func run(t *testing.T, args ...string) (result, *session, *cli.Runtime) {
+func run(t *testing.T, args ...string) (result, *session, *cliapp.Runtime) {
 	t.Helper()
 
 	var stdout, stderr bytes.Buffer
 
-	rt := &cli.Runtime{Program: "demo", Stdout: &stdout, Stderr: &stderr}
+	rt := &cliapp.Runtime{Program: "demo", Stdout: &stdout, Stderr: &stderr}
 	s := &session{}
 	program := kongrun.Program[grammar]{
 		Description: "A program to test the runner.",
 		Version:     "1.2.3",
 		Bindings:    []any{s},
 		Parsed:      func(g *grammar) { s.directory = g.Directory },
-		Explainer: cli.Explainer{ExitStatus: func(err error) int {
+		Explainer: cliapp.Explainer{ExitStatus: func(err error) int {
 			if _, ok := errors.AsType[*releaseError](err); ok {
 				return 3
 			}
 
-			if cli.IsUsage(err) {
-				return cli.ExitUsage
+			if cliapp.IsUsage(err) {
+				return cliapp.ExitUsage
 			}
 
-			return cli.ExitFailure
+			return cliapp.ExitFailure
 		}},
 	}
 
@@ -155,7 +155,7 @@ func TestRunReportsFailures(t *testing.T) {
 		stderr := "demo: error: " + message + "\n" +
 			"  help: run \"demo --help\" for usage\n"
 
-		return result{stderr: stderr, status: cli.ExitUsage}
+		return result{stderr: stderr, status: cliapp.ExitUsage}
 	}
 
 	tests := []struct {
@@ -197,7 +197,7 @@ func TestRunReportsFailures(t *testing.T) {
 			args: []string{"help", "frobnicate"},
 			want: result{
 				stderr: "demo: error: help: unexpected argument frobnicate\n",
-				status: cli.ExitFailure,
+				status: cliapp.ExitFailure,
 			},
 		},
 	}
@@ -231,13 +231,13 @@ func TestHelpShowsTheHelpOfACommand(t *testing.T) {
 
 		isHelpOfGreet := strings.Contains(got.stdout, "demo greet") &&
 			strings.Contains(got.stdout, "Whom to greet.")
-		if got.status != cli.ExitSuccess || got.stderr != "" || !isHelpOfGreet {
+		if got.status != cliapp.ExitSuccess || got.stderr != "" || !isHelpOfGreet {
 			t.Errorf("%q = %+v, want the help of greet on stdout", args, got)
 		}
 	}
 
 	got, _, _ := run(t, "help")
-	if got.status != cli.ExitSuccess || !strings.Contains(got.stdout, "A program to test the runner.") {
+	if got.status != cliapp.ExitSuccess || !strings.Contains(got.stdout, "A program to test the runner.") {
 		t.Errorf("help = %+v, want the help of the program", got)
 	}
 }

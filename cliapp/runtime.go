@@ -1,11 +1,11 @@
-// Package cli holds what the command line programs of pkgshed share: the
+// Package cliapp holds what the command line programs of pkgshed share: the
 // runtime with the streams and the environment of the process, the palette
 // that paints their output, the layout of their messages on stderr, JSON
 // output, usage errors, and the version of a build.
 //
 // The package imports no command line parser, so every package of a
 // program can use it, for example to return a usage error.
-package cli
+package cliapp
 
 import (
 	"fmt"

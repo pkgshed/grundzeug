@@ -1,16 +1,16 @@
-package cli_test
+package cliapp_test
 
 import (
 	"testing"
 
-	"github.com/pkgshed/grundzeug/cli"
+	"github.com/pkgshed/grundzeug/cliapp"
 	"github.com/pkgshed/grundzeug/terminal"
 )
 
 func TestCommandsPaintsTheQuotedCommandsOfThePrograms(t *testing.T) {
 	t.Parallel()
 
-	paint := cli.NewPalette(terminal.ActivePainter(), "wlz", "git")
+	paint := cliapp.NewPalette(terminal.ActivePainter(), "wlz", "git")
 	literal := func(text string) string { return "\x1b[36m" + text + "\x1b[0m" }
 
 	tests := []struct {
@@ -71,7 +71,7 @@ func TestCommandsPaintsTheQuotedCommandsOfThePrograms(t *testing.T) {
 func TestThePalettePaintsEachKindOfText(t *testing.T) {
 	t.Parallel()
 
-	paint := cli.NewPalette(terminal.ActivePainter())
+	paint := cliapp.NewPalette(terminal.ActivePainter())
 
 	tests := []struct {
 		name string
@@ -105,7 +105,7 @@ func TestThePalettePaintsEachKindOfText(t *testing.T) {
 func TestTheZeroPaletteLeavesTextPlain(t *testing.T) {
 	t.Parallel()
 
-	var paint cli.Palette
+	var paint cliapp.Palette
 
 	if got := paint.Success("created") + paint.Commands(`run "wlz new"`); got != `createdrun "wlz new"` {
 		t.Errorf("the zero palette painted %q", got)

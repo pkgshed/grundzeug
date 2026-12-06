@@ -1,4 +1,4 @@
-package cli_test
+package cliapp_test
 
 import (
 	"errors"
@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/pkgshed/grundzeug/cli"
+	"github.com/pkgshed/grundzeug/cliapp"
 )
 
 func TestTheWorkingDirectoryIsTheNamedOneOrTheCurrentOne(t *testing.T) {
@@ -40,7 +40,7 @@ func TestTheWorkingDirectoryIsTheNamedOneOrTheCurrentOne(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			rt := &cli.Runtime{Directory: tt.directory}
+			rt := &cliapp.Runtime{Directory: tt.directory}
 
 			absolute, err := rt.AbsoluteDirectory()
 			if err != nil {
@@ -75,7 +75,7 @@ func TestResolveReadsAPathAsIfTheProgramStartedInTheDirectory(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			rt := &cli.Runtime{Directory: base}
+			rt := &cliapp.Runtime{Directory: base}
 
 			got, err := rt.Resolve(tt.path)
 			if err != nil || got != tt.want {
@@ -101,7 +101,7 @@ func TestPrintLinesPrintsEachLineOnStdout(t *testing.T) {
 func TestNewRuntimeTakesTheStreamsAndTheClockOfTheProcess(t *testing.T) {
 	t.Parallel()
 
-	rt := cli.NewRuntime("wlz")
+	rt := cliapp.NewRuntime("wlz")
 
 	if rt.Program != "wlz" || rt.Stdout != io.Writer(os.Stdout) || rt.Stderr != io.Writer(os.Stderr) {
 		t.Errorf("runtime = %+v, want the program wlz on the streams of the process", rt)
@@ -116,21 +116,21 @@ func TestUsageErrorsWrapAndAreFound(t *testing.T) {
 	t.Parallel()
 
 	cause := errors.New("no draft")
-	usage := cli.Usagef("--resume: %w", cause)
+	usage := cliapp.Usagef("--resume: %w", cause)
 
 	if usage.Error() != "--resume: no draft" || !errors.Is(usage, cause) {
 		t.Errorf("Usagef = %v, want the message and the cause", usage)
 	}
 
-	if !cli.IsUsage(usage) || !cli.IsUsage(&cli.UsageError{Err: cause}) {
+	if !cliapp.IsUsage(usage) || !cliapp.IsUsage(&cliapp.UsageError{Err: cause}) {
 		t.Error("IsUsage = false for a usage error")
 	}
 
-	if wrapped := errors.Join(cause, usage); !cli.IsUsage(wrapped) {
+	if wrapped := errors.Join(cause, usage); !cliapp.IsUsage(wrapped) {
 		t.Error("IsUsage = false for an error that wraps a usage error")
 	}
 
-	if cli.IsUsage(cause) || cli.IsUsage(nil) {
+	if cliapp.IsUsage(cause) || cliapp.IsUsage(nil) {
 		t.Error("IsUsage = true for an error that is no usage error")
 	}
 }

@@ -1,4 +1,4 @@
-package cli_test
+package cliapp_test
 
 import (
 	"testing"
