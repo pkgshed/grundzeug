@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 <!-- wlz:releases -->
 
+<!-- BEGIN wlz:release 0.3.0 -->
+## [0.3.0] (2026-12-06)
+
+### Added
+
+* `cliapp.Main` runs a program as the process: it passes a context and the arguments to the program, and exits with the status that the program returns. An interrupt or a termination signal cancels the context, and a second one ends the process at once.
+
+### Fixed
+
+* A question that a signal ends returns `ErrCancelled`. Before, bubbletea caught a termination signal as well, and the question ended with its preselected answer, or hung.
+
+<!-- wlz:data date=2026-12-06 hash=h1:sFkci/Tp1NeswkIFNGxLnQ
+Added:
+  - body: "* `cliapp.Main` runs a program as the process: it passes a context and the arguments to the program, and exits with the status that the program returns. An interrupt or a termination signal cancels the context, and a second one ends the process at once."
+Fixed:
+  - body: "* A question that a signal ends returns `ErrCancelled`. Before, bubbletea caught a termination signal as well, and the question ended with its preselected answer, or hung."
+-->
+<!-- END wlz:release 0.3.0 -->
+
 <!-- BEGIN wlz:release 0.2.0 -->
 ## [0.2.0] (2026-12-06)
 
@@ -44,6 +63,7 @@ Added:
 <!-- END wlz:release 0.1.0 -->
 
 <!-- BEGIN wlz:links -->
+[0.3.0]: https://github.com/pkgshed/grundzeug/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/pkgshed/grundzeug/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/pkgshed/grundzeug/releases/tag/v0.1.0
 <!-- END wlz:links -->
