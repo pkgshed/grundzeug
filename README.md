@@ -72,6 +72,20 @@ The `cliapp.Explainer` holds what only the program knows about its errors: its e
 
 To print a note, such as why a command has nothing to do, call `rt.Note`.
 
+## Run as the process
+
+`cliapp.Main` runs a program as the process. It passes a context and the arguments after the name of the program to a function, and ends the process with the exit status that the function returns:
+
+```go
+func main() {
+	cliapp.Main(func(ctx context.Context, args []string) int {
+		return run(ctx, args, defaultRuntime())
+	})
+}
+```
+
+An interrupt, such as Ctrl+C, or a termination signal cancels the context, so the program can stop on its own terms, for example by ending a question or a command that it runs. A second signal ends the process at once.
+
 ## Run the command line
 
 `kongrun.Run` parses the arguments into the grammar of the program, runs the command that they select, reports its error, and returns the exit status. It names the selected command as the component of the messages, and reports a command line that kong rejects as a usage error:
