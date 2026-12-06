@@ -83,4 +83,21 @@ To print a note, such as why a command has nothing to do, call `rt.Note`.
 just ci
 ```
 
-`just ci` lints the code with the pinned golangci-lint, verifies the module, and runs the tests with the race detector. To format the code, run `just fmt`.
+`just ci` lints the code with the pinned golangci-lint, verifies the module, runs the tests with the race detector, and checks the change files with the `wlz` on your `PATH`. To format the code, run `just fmt`.
+
+## Record changes
+
+grundzeug keeps its changelog with [wandelzeug](https://github.com/pkgshed/wandelzeug). To record a change that the users of the module notice, run `wlz new`, and commit the change file together with the change. For work without anything notable, run `wlz new --empty`.
+
+Never edit `CHANGELOG.md` by hand, because a release writes it from the change files.
+
+## Release
+
+[freigabezeug](https://github.com/pkgshed/freigabezeug) releases grundzeug: it asks wandelzeug for the next version, has it write the release into the changelog, commits, and creates an annotated tag. To release, run the following commands on a clean checkout of `main`:
+
+```sh
+frz release
+git push --follow-tags
+```
+
+To see the next release without changing anything, run `frz plan`, or `frz release --dry-run` for the checks that come before the write.
