@@ -1,6 +1,7 @@
 package prompts
 
 import (
+	"context"
 	"errors"
 	"io"
 	"testing"
@@ -8,24 +9,36 @@ import (
 	"github.com/charmbracelet/huh"
 )
 
-func TestAnAbortedQuestionIsCancelled(t *testing.T) {
+func TestAnAbortedOrEndedQuestionIsCancelled(t *testing.T) {
 	t.Parallel()
+
+	ended, cancel := context.WithCancel(t.Context())
+	cancel()
 
 	tests := []struct {
 		name string
+		ctx  context.Context //nolint:containedctx // The test case names the context of the question.
 		err  error
 		want error
 	}{
-		{name: "an answer", err: nil, want: nil},
-		{name: "an aborted question", err: huh.ErrUserAborted, want: ErrCancelled},
-		{name: "another error stays as it is", err: io.ErrUnexpectedEOF, want: io.ErrUnexpectedEOF},
+		{name: "an answer", ctx: t.Context(), err: nil, want: nil},
+		{name: "an aborted question", ctx: t.Context(), err: huh.ErrUserAborted, want: ErrCancelled},
+		{name: "a question that its context ended", ctx: ended, err: huh.ErrTimeout, want: ErrCancelled},
+		{name: "an answer after the context ended", ctx: ended, err: nil, want: ErrCancelled},
+		{
+			name: "another error stays as it is",
+			ctx:  t.Context(),
+			err:  io.ErrUnexpectedEOF,
+			want: io.ErrUnexpectedEOF,
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			if got := answered(tt.err); !errors.Is(got, tt.want) {
+			got := answered(tt.ctx, tt.err)
+			if !errors.Is(got, tt.want) || (tt.want == nil) != (got == nil) {
 				t.Errorf("answered(%v) = %v, want %v", tt.err, got, tt.want)
 			}
 		})
