@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 <!-- wlz:releases -->
 
+<!-- BEGIN wlz:release 0.2.0 -->
+## [0.2.0] (2026-12-06)
+
+### Added
+
+* The `kongrun` package runs the command line of a program with kong: it runs the selected command, names it as the component of messages, and reports a command line that kong rejects as a usage error. Its `Help` and `Completion` commands give a program the help of a command and the completion of bash, zsh, fish, PowerShell, and Nushell.
+
+### Changed
+
+* **Breaking:** The `cli` package is now `cliapp`, so it no longer collides with the names of programs, such as a grammar type called `cli`. Import `github.com/pkgshed/grundzeug/cliapp` instead.
+
+<!-- wlz:data date=2026-12-06 hash=h1:HJOnKFfjwNen/oPxUT/f7g
+Added:
+  - body: "* The `kongrun` package runs the command line of a program with kong: it runs the selected command, names it as the component of messages, and reports a command line that kong rejects as a usage error. Its `Help` and `Completion` commands give a program the help of a command and the completion of bash, zsh, fish, PowerShell, and Nushell."
+Changed:
+  - breaking: true
+    body: "* The `cli` package is now `cliapp`, so it no longer collides with the names of programs, such as a grammar type called `cli`. Import `github.com/pkgshed/grundzeug/cliapp` instead."
+-->
+<!-- END wlz:release 0.2.0 -->
+
 <!-- BEGIN wlz:release 0.1.0 -->
 ## [0.1.0] (2026-12-06)
 
@@ -24,5 +44,6 @@ Added:
 <!-- END wlz:release 0.1.0 -->
 
 <!-- BEGIN wlz:links -->
+[0.2.0]: https://github.com/pkgshed/grundzeug/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/pkgshed/grundzeug/releases/tag/v0.1.0
 <!-- END wlz:links -->
